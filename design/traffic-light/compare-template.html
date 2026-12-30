@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NEEV 신호등 · 디자인 비교</title>
+<style>
+:root{color-scheme:light;--ink:#11283b;--muted:#496276;--accent:#006c5a;--line:#d7e2e8}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f0f4f6;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}main{max-width:1160px;margin:auto;padding:32px 26px}
+header,.bar,.meta,.opts,.swatches,.cap{display:flex;align-items:center;flex-wrap:wrap}
+header,.bar,.cap{justify-content:space-between;gap:12px}
+header{margin:0 0 22px}.meta{gap:14px;font-size:15px;color:var(--muted);font-weight:600}.meta b{font-size:19px;color:var(--accent);letter-spacing:.075em}.meta b:after{content:"";display:inline-block;width:1px;height:16px;background:#acc2c7;margin-left:14px;vertical-align:middle}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;letter-spacing:-.05em;margin-top:10px}h2{font-size:21px;letter-spacing:-.04em}p{color:var(--muted)}
+.opts,.swatches{gap:6px}button{color:var(--muted);font:inherit;cursor:pointer;border:1px solid var(--line);font-size:14px;font-weight:650;background:white;padding:10px 15px;border-radius:30px;transition:background .12s}button:hover{border-color:var(--accent);color:var(--accent)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}button:focus-visible{outline:3px solid #10ac93;outline-offset:2px}.swatches{background:#dfe8ed;border-radius:24px;padding:4px}.swatches button{border:none;background:transparent;padding:7px 14px}.swatches button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 5px #192e431c}
+.bar{margin-bottom:17px}.controls{display:grid;gap:13px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{padding:17px;background:white;box-shadow:0 2px 3px #0d243307;border:1px solid #e1e9ee;border-radius:19px}
+.cap{margin:1px 1px 14px;line-height:1.25}.cap h2{display:flex;align-items:center;gap:11px}.cap b{display:inline-grid;place-items:center;font-size:17px;background:#e0f3ef;color:#006a57;min-width:29px;height:29px;border-radius:8px}.cap span{font-size:14px;color:var(--muted);font-weight:500}
+.stage{position:relative;display:grid;place-items:center;height:138px;overflow:hidden;background:#19232d;border-radius:12px;isolation:isolate}
+.stage .map{position:absolute;inset:0;z-index:-1;display:block;height:100%;width:100%;color:#303d49}
+.stage>svg:not(.map){max-width:calc(100% - 18px);height:auto;filter:drop-shadow(0 3px 3px #0002)}
+.light .stage{background:#d6e0e3}.light .map{color:#f6f9fb}
+.solid .stage{background:#edf2f5}.solid .map{display:none}
+footer{margin:19px 0;font-size:14px;color:var(--muted);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#summary{font-weight:650;color:var(--accent);font-size:15px}
+@media(max-width:965px){.cap span{font-size:13px}.cap h2{font-size:18px}.cap{gap:7px}.grid{gap:10px}article{padding:13px}.cap span{display:none}}
+@media(max-width:770px){main{padding:18px 12px}.grid{grid-template-columns:1fr}.stage{height:112px}.cap span{display:block}.cap{margin-bottom:11px}.opts button{font-size:14px;padding:8px 12px}.controls{gap:8px;margin-bottom:12px}.bar{margin-bottom:11px}header{margin-bottom:18px}}
+@media(max-width:380px){.cap span{font-size:12px}.cap h2{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="meta"><b>NEEV</b> 차량용 신호등</div><h1>팝업 디자인 비교</h1></div>
+<div class="swatches" role="group" aria-label="배경 선택"><button type="button" data-bg="dark" aria-pressed="true">야간</button><button type="button" data-bg="light" aria-pressed="false">주간</button><button type="button" data-bg="solid" aria-pressed="false">단색</button></div></header>
+<div class="controls"><div class="opts" id="states" role="group" aria-label="표시할 신호 선택"></div></div>
+<div class="bar"><p>신호를 선택하면 여섯 시안이 함께 바뀝니다.</p><div id="summary" aria-live="polite"></div></div>
+<div class="grid" id="gallery"></div>
+<footer><span>4구 기준 · 최대 346 × 76 픽셀 · 작은 화면에서는 비율에 맞춰 축소됩니다.</span><span>디자인 시안이며 모든 신호와 시간은 예시입니다.</span></footer>
+</main>
+<script>
+'use strict';
+/* COMPONENT */
+const map='<svg aria-hidden="true" viewBox="0 0 520 140" preserveAspectRatio="xMidYMid slice" class="map"><g fill="none" stroke="currentColor"><path d="M-20 23L168 78 189 33 95 -15 M-5 92L119 127 108 155 M36 23L63 -14 M286 -20L286 98 345 156 M433 -3L565 45 M404 20L463 46 434 95 540 128 M369 159L420 17 M145 -20L120 4 87 75 M356 18L364 152 M392 106L447 128 M186 90L165 145" stroke-width="5"/><path d="M-12 48L157 101 183 97 392 31 560 79 M42 163L136 -20 M-15 145L177 92 300 -22 M536 130L400 97 255 171 M390 180L474 -20" stroke-width="11"/><path d="M310 -20L350 55 384 155 M12 -13L82 63 103 186" stroke-width="4"/></g><path d="M-15 114L110 70Q172 49 257 56L539 4" stroke="#739aad" stroke-width="18" opacity=".15" fill="none"/></svg>';
+const states=document.getElementById('states'),gallery=document.getElementById('gallery');
+function choose(n){
+ const ex=examples[n], label=ex[1]?ex[0]+(ex[2]==null?' · 시간 미표시':' · '+ex[2]+'초'):'신호 없음 · 팝업 숨김';
+ document.getElementById('summary').textContent=label;
+ for(const item of states.children)item.setAttribute('aria-pressed',String(Number(item.dataset.n)===n));
+ gallery.innerHTML=concepts.map(([key,title,note])=>{
+ const d=render(key,ex,'view'+key);
+ const body=d.svg?'<svg role="img" aria-label="'+label+'" width="'+d.w+'" height="76" viewBox="0 0 '+d.w+' 76">'+d.svg+'</svg>':'';
+ return '<article><div class="cap"><h2><b>'+key+'</b>'+title+'</h2><span>'+note+'</span></div><div class="stage">'+map+body+'</div></article>';
+ }).join('');
+}
+examples.forEach((ex,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=ex[0];b.dataset.n=String(i);b.onclick=()=>choose(i);states.appendChild(b);
+});
+const bgs=document.querySelectorAll('[data-bg]');
+for(const b of bgs)b.onclick=()=>{gallery.className='grid '+b.dataset.bg;for(const x of bgs)x.setAttribute('aria-pressed',String(x===b));};
+choose(0);
+</script>
+</body>
+</html>

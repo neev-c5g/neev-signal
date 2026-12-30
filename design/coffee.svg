@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="60" viewBox="0 0 236 60">
+  <title>커피 사주기</title>
+  <rect x="1" y="1" width="234" height="58" rx="16" fill="#FFD653" stroke="#E6AA26" stroke-width="2"/>
+  <g stroke="#342114" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 25h4a6 6 0 0 1 0 12h-6" fill="none"/>
+    <path d="M20 23h29v8c0 8-5 13-14 13S20 39 20 31Z" fill="#FFFEF3"/>
+    <path d="M19 46h33M30 18c-5-4 4-5 0-9M39 18c-5-4 4-5 0-9" fill="none"/>
+  </g>
+  <path d="M34.5 38.6 29.6 34c-3.8-3.9.7-8.5 4.9-4.6 4.2-3.9 8.7.7 4.9 4.6Z" fill="#E84432"/>
+  <text x="130" y="38.2" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif" font-weight="800" font-size="23" letter-spacing="-.55" fill="#261B13">커피 사주기</text>
+  <path d="M198 37l14-14m-13 0h13v13" fill="none" stroke="#342114" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/>
+</svg>

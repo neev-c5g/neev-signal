@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NEEV 신호등 · 디자인 비교</title>
+<style>
+:root{color-scheme:light;--ink:#11283b;--muted:#496276;--accent:#006c5a;--line:#d7e2e8}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f0f4f6;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}main{max-width:1160px;margin:auto;padding:32px 26px}
+header,.bar,.meta,.opts,.swatches,.cap{display:flex;align-items:center;flex-wrap:wrap}
+header,.bar,.cap{justify-content:space-between;gap:12px}
+header{margin:0 0 22px}.meta{gap:14px;font-size:15px;color:var(--muted);font-weight:600}.meta b{font-size:19px;color:var(--accent);letter-spacing:.075em}.meta b:after{content:"";display:inline-block;width:1px;height:16px;background:#acc2c7;margin-left:14px;vertical-align:middle}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;letter-spacing:-.05em;margin-top:10px}h2{font-size:21px;letter-spacing:-.04em}p{color:var(--muted)}
+.opts,.swatches{gap:6px}button{color:var(--muted);font:inherit;cursor:pointer;border:1px solid var(--line);font-size:14px;font-weight:650;background:white;padding:10px 15px;border-radius:30px;transition:background .12s}button:hover{border-color:var(--accent);color:var(--accent)}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}button:focus-visible{outline:3px solid #10ac93;outline-offset:2px}.swatches{background:#dfe8ed;border-radius:24px;padding:4px}.swatches button{border:none;background:transparent;padding:7px 14px}.swatches button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 5px #192e431c}
+.bar{margin-bottom:17px}.controls{display:grid;gap:13px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{padding:17px;background:white;box-shadow:0 2px 3px #0d243307;border:1px solid #e1e9ee;border-radius:19px}
+.cap{margin:1px 1px 14px;line-height:1.25}.cap h2{display:flex;align-items:center;gap:11px}.cap b{display:inline-grid;place-items:center;font-size:17px;background:#e0f3ef;color:#006a57;min-width:29px;height:29px;border-radius:8px}.cap span{font-size:14px;color:var(--muted);font-weight:500}
+.stage{position:relative;display:grid;place-items:center;height:138px;overflow:hidden;background:#19232d;border-radius:12px;isolation:isolate}
+.stage .map{position:absolute;inset:0;z-index:-1;display:block;height:100%;width:100%;color:#303d49}
+.stage>svg:not(.map){max-width:calc(100% - 18px);height:auto;filter:drop-shadow(0 3px 3px #0002)}
+.light .stage{background:#d6e0e3}.light .map{color:#f6f9fb}
+.solid .stage{background:#edf2f5}.solid .map{display:none}
+footer{margin:19px 0;font-size:14px;color:var(--muted);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#summary{font-weight:650;color:var(--accent);font-size:15px}
+@media(max-width:965px){.cap span{font-size:13px}.cap h2{font-size:18px}.cap{gap:7px}.grid{gap:10px}article{padding:13px}.cap span{display:none}}
+@media(max-width:770px){main{padding:18px 12px}.grid{grid-template-columns:1fr}.stage{height:112px}.cap span{display:block}.cap{margin-bottom:11px}.opts button{font-size:14px;padding:8px 12px}.controls{gap:8px;margin-bottom:12px}.bar{margin-bottom:11px}header{margin-bottom:18px}}
+@media(max-width:380px){.cap span{font-size:12px}.cap h2{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="meta"><b>NEEV</b> 차량용 신호등</div><h1>팝업 디자인 비교</h1></div>
+<div class="swatches" role="group" aria-label="배경 선택"><button type="button" data-bg="dark" aria-pressed="true">야간</button><button type="button" data-bg="light" aria-pressed="false">주간</button><button type="button" data-bg="solid" aria-pressed="false">단색</button></div></header>
+<div class="controls"><div class="opts" id="states" role="group" aria-label="표시할 신호 선택"></div></div>
+<div class="bar"><p>신호를 선택하면 여섯 시안이 함께 바뀝니다.</p><div id="summary" aria-live="polite"></div></div>
+<div class="grid" id="gallery"></div>
+<footer><span>4구 기준 · 최대 346 × 76 픽셀 · 작은 화면에서는 비율에 맞춰 축소됩니다.</span><span>디자인 시안이며 모든 신호와 시간은 예시입니다.</span></footer>
+</main>
+<script>
+'use strict';
+// Four-lens concept artwork at native 76-pixel height. No device or map data.
+const concepts=[
+  ['A','렌즈형','유리 질감과 어두운 원색'],
+  ['B','점등 테두리형','켜진 등에만 흰 테두리'],
+  ['C','LED형','점등 무늬와 전자식 숫자'],
+  ['D','윤곽형','꺼지면 윤곽만, 켜지면 채움'],
+  ['E','소형','켜진 등만 크게 표시'],
+  ['F','문자 병기형','기호와 신호명을 함께 표시']
+];
+const examples=[
+  ['적색','R',42,'적색'], ['황색','Y',null,'황색'], ['좌회전','L',9,'좌회전'],
+  ['직진','G',32,'직진'], ['좌회전 + 직진','LG',15,'좌회전·직진'],
+  ['적색 + 좌회전','RL',12,'적색·좌회전'], ['세 자리','R',111,'적색'],
+  ['초 정보 없음','R',null,'적색'],['신호 없음','',null,'']
+];
+const paint={
+ R:{main:'#ff3634',hi:'#ff7971',lo:'#d70b10',edge:'#ffaba0',tone:'#802c2c',rim:'#b53e3b',dull:'#501c20',dim:'#371a1f'},
+ Y:{main:'#ffb710',hi:'#ffdc59',lo:'#f88200',edge:'#ffe394',tone:'#775317',rim:'#b2802a',dull:'#483512',dim:'#332a18'},
+ G:{main:'#13ed82',hi:'#6affae',lo:'#01bd55',edge:'#a0ffd1',tone:'#0a6445',rim:'#23865e',dull:'#0b3e2c',dim:'#103527'}
+};
+paint.L=paint.G;
+function txt(x,y,s,size,color,weight=600,anchor='start',ls=0,font='Apple SD Gothic Neo, Malgun Gothic, sans-serif'){
+ return '<text x="'+x+'" y="'+y+'" font-family="'+font+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'" text-anchor="'+anchor+'" letter-spacing="'+ls+'">'+s+'</text>';
+}
+function box(x,y,w,h,r,fill,stroke='none',sw=1){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+}
+function circle(x,y,r,fill,stroke='none',sw=1){
+ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+}
+function path(d,fill,stroke='none',sw=1){
+ return '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round" stroke-linecap="round"/>';
+}
+function tr(x,y,s,content){
+ return '<g transform="translate('+x+' '+y+') scale('+s+')">'+content+'</g>';
+}
+function arr(color,line='none',sw=1,size=1){
+ return tr(0,0,size,path('M-18.6 0 L-2.3 -15.6 Q-.6 -17 -.6 -14.3 L-.6 -5.55 H15.7 Q17 -5.55 17 -4.2 V4.2 Q17 5.55 15.7 5.55 H-.6 V14.3 Q-.6 17 -2.3 15.6 Z',color,line,sw));
+}
+function defs(id){
+ const gradient=(name,stops,attr='',kind='linearGradient')=>'<'+kind+' id="'+id+name+'" '+attr+'>'+stops.map(s=>'<stop offset="'+s[0]+'" stop-color="'+s[1]+'" stop-opacity="'+(s[2]===undefined?1:s[2])+'"/>').join('')+'</'+kind+'>';
+ const vertical='x1="0%" x2="0%" y1="0%" y2="100%"';
+ let out=gradient('base',[[0,'#222934'],[.5,'#10151c'],[1,'#090c11']],vertical)
+ + gradient('rim',[[0,'#020408'],[.6,'#171e25'],[1,'#64707a']],vertical)
+ + gradient('tint',[[0,'#ffffff',.14],[1,'#ffffff',0]],vertical);
+ for(let k of 'RYG'){
+  const c=paint[k];
+  out+=gradient(k+'lit',[[0,c.hi],[.62,c.main],[1,c.lo]],'cx="48%" cy="41%" r="61%"','radialGradient')
+    +gradient(k+'off',[[0,c.dull],[.63,c.dim],[1,'#0d1015']],'cx="48%" cy="51%" r="58%"','radialGradient')
+    +gradient(k+'halo',[[0,c.main,.36],[.58,c.main,.32],[.76,c.main,.14],[1,c.main,0]],'','radialGradient');
+ }
+ return '<defs>'+out+'</defs>';
+}
+function watch(x,w,sec,kind){
+ if(sec==null)return '';
+ if(kind==='C')return digits(x,w,sec);
+ const ink=kind==='E'?'#101b27':'#f7faff';
+ const unit=kind==='E'?'#313f4c':'#c7d1dc';
+ const s=''+sec;
+ const size=s.length===3?39:48;
+ const digitW=s.length===3?22:27;
+ const cx=x+w/2;
+ const start=cx-(s.length*digitW+23)/2;
+ let o='';
+ for(let i=0;i<s.length;i++)o+=txt(start+digitW*(i+.5),38+size*.36,s[i],size,ink,700,'middle',0,'Helvetica Neue, Arial, sans-serif');
+ o+=txt(start+digitW*s.length+13,53,'초',20,unit,600,'middle');
+ return o;
+}
+function digits(x,w,sec){
+ const s=String(sec), scale=s.length>2?.83:1;
+ const rows=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+ const pieces=['M4 0H20L22 2L18 6H6L2 2Z','M23 3L25 5V18L22 21L19 18V7Z','M22 22L25 25V38L23 40L19 36V25Z','M4 43L2 41L6 37H18L22 41L20 43Z','M1 40L-1 38V25L2 22L5 25V36Z','M1 3L5 7V18L2 21L-1 18V5Z','M2.8 21.5L6 18.5H18L21.2 21.5L18 24.5H6Z'];
+ let o='';
+ for(let i=0;i<s.length;i++){
+   const d=rows[Number(s[i])];
+   o+=tr(29*i,0,1,pieces.map((seg,j)=>path(seg,d.includes('abcdefg'[j])?'#f6fbff':'#222a31')).join(''));
+ }
+ const X=x+(w-29*s.length*scale-21)/2;
+ return tr(X,38-21.5*scale,scale,o)+txt(X+29*s.length*scale+11,54,'초',19,'#d7e0e8',600,'middle');
+}
+function lens(k,on,kind,id){
+ const c=paint[k], a=k==='L';
+ const fill=key=>'url(#'+id+(a?'G':k)+key+')';
+ let s='';
+ if(kind==='A'){
+   s+=circle(0,0,23.5,'url(#'+id+'rim)')+circle(0,0,21.8,'#030609');
+   if(on)s+=circle(0,0,29,fill('halo'));
+   if(a){
+     s+=circle(0,0,20.5,'#071710',on?'#347758':'#203f34',1);
+     if(on)s+=arr(c.hi,'#18915c',2,1);
+     s+=arr(on?c.main:'#21644c',on?'#6cffa5':'#397a60',.9,1);
+   } else {
+     s+=circle(0,0,20.3,fill(on?'lit':'off'),on?c.edge:c.tone,on?1.2:1);
+     s+=path('M-15 -9 Q-8 -23 9 -15 Q15 -12 15 -8 Q-4 -14 -15 -5Z','url(#'+id+'tint)');
+   }
+ }else if(kind==='B'){
+   s+=circle(0,0,22,on?'#0a1016':c.dim,on?'#f7fbff':c.tone,on?2.7:1.35);
+   if(a){
+     s+=arr(on?c.main:'#237256','none',0,on?.97:.91);
+   }else s+=circle(0,0,17.8,on?c.main:c.dull);
+ }else if(kind==='C'){
+   if(on)s+=circle(0,0,25.5,fill('halo'));
+   s+=circle(0,0,22.6,'#070b0f',on?c.rim:'#393f45',1.25);
+   let dots='';
+   for(let yi=-5;yi<=5;yi++)for(let xi=-5;xi<=5;xi++){
+      const x=xi*3.65,y=yi*3.65;
+      if(x*x+y*y>19.6*19.6)continue;
+      let emits=!a || ((xi>=-5 && xi<=-1 && Math.abs(yi)<=xi+5) || (xi>=-1 && xi<=4 && Math.abs(yi)<=1));
+      dots+=circle(x,y,emits?(on?1.61:1.39):1.22,emits?(on?(a?c.hi:c.main):c.tone):'#1e2c2a');
+   }
+   s+=dots;
+ }else if(kind==='D'){
+   if(a)s+=arr(on?c.main:'none',on?c.main:'#298563',on?1:2.9,1.02);
+   else s+=circle(0,0,on?20.5:19.2,on?c.main:'none',on?c.main:c.rim,on?1:3);
+ }else if(kind==='E'){
+   if(a)s+=arr('#00894c','none',0,1.34);
+   else s+=circle(0,0,23.5,k==='R'?'#ef2627':k==='Y'?'#ffae00':'#00a75b',k==='R'?'#ca161b':k==='Y'?'#e49b00':'#008e49',1.25);
+ }else if(kind==='F'){
+   s+=a?arr(c.main,'none',0,.92):circle(0,0,16.5,c.main);
+ }
+ return s;
+}
+function render(kind,example,id='sig'){
+ const [name,active,sec,label]=example;
+ const full='ABCD'.includes(kind);
+ const sep=kind==='D',white=kind==='E',caption=kind==='F',digital=kind==='C';
+ const pattern=full?'RYLG':active;
+ const step=caption?39:white?56:52;
+ const left=full?36:white?40:32;
+ const lensWidth=full?228:white?80+(pattern.length-1)*step:228;
+ const timerW=sec===null?0:sep?110:118;
+ const w=lensWidth+timerW+(sec!==null&&sep?8:0);
+ let s=defs(id);
+ if(active.length===0)return {w:346,h:76,svg:''};
+ if(sep){
+   s+=box(1,1,lensWidth-2,74,37,'#0d141b','#42505a',1.25);
+   if(sec!==null)s+=box(lensWidth+8,1,timerW-1,74,20,'#0d141b','#42505a',1.25);
+ }else{
+   const base=white?'#f6faff':kind==='A'?'url(#'+id+'base)':digital?'#060a0e':'#0b1119';
+   s+=box(1,1,w-2,74,white?36:digital?11:20,base,white?'#c5d0da':digital?'#52616b':'#47545f',1.6);
+   if(sec!==null)s+=box(lensWidth,16,1.4,44,.7,white?'#bec8d1':'#3b4854');
+ }
+ for(let i=0;i<pattern.length;i++){
+   const k=pattern.charAt(i);
+   s+=tr(left+i*step,38,1,lens(k,active.includes(k),kind,id));
+ }
+ if(caption){
+   const x0=left+(pattern.length-1)*step+31;
+   s+=txt(x0,47,label,pattern.length>1?24:27,'#f6faff',700,'start',-.7);
+ }
+ s+=watch(lensWidth+(sep?8:0),timerW,sec,kind);
+ return {w,h:76,svg:s};
+}
+if(typeof module!=='undefined')module.exports={concepts,examples,render,box,circle,path,txt,tr};
+
+const map='<svg aria-hidden="true" viewBox="0 0 520 140" preserveAspectRatio="xMidYMid slice" class="map"><g fill="none" stroke="currentColor"><path d="M-20 23L168 78 189 33 95 -15 M-5 92L119 127 108 155 M36 23L63 -14 M286 -20L286 98 345 156 M433 -3L565 45 M404 20L463 46 434 95 540 128 M369 159L420 17 M145 -20L120 4 87 75 M356 18L364 152 M392 106L447 128 M186 90L165 145" stroke-width="5"/><path d="M-12 48L157 101 183 97 392 31 560 79 M42 163L136 -20 M-15 145L177 92 300 -22 M536 130L400 97 255 171 M390 180L474 -20" stroke-width="11"/><path d="M310 -20L350 55 384 155 M12 -13L82 63 103 186" stroke-width="4"/></g><path d="M-15 114L110 70Q172 49 257 56L539 4" stroke="#739aad" stroke-width="18" opacity=".15" fill="none"/></svg>';
+const states=document.getElementById('states'),gallery=document.getElementById('gallery');
+function choose(n){
+ const ex=examples[n], label=ex[1]?ex[0]+(ex[2]==null?' · 시간 미표시':' · '+ex[2]+'초'):'신호 없음 · 팝업 숨김';
+ document.getElementById('summary').textContent=label;
+ for(const item of states.children)item.setAttribute('aria-pressed',String(Number(item.dataset.n)===n));
+ gallery.innerHTML=concepts.map(([key,title,note])=>{
+ const d=render(key,ex,'view'+key);
+ const body=d.svg?'<svg role="img" aria-label="'+label+'" width="'+d.w+'" height="76" viewBox="0 0 '+d.w+' 76">'+d.svg+'</svg>':'';
+ return '<article><div class="cap"><h2><b>'+key+'</b>'+title+'</h2><span>'+note+'</span></div><div class="stage">'+map+body+'</div></article>';
+ }).join('');
+}
+examples.forEach((ex,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=ex[0];b.dataset.n=String(i);b.onclick=()=>choose(i);states.appendChild(b);
+});
+const bgs=document.querySelectorAll('[data-bg]');
+for(const b of bgs)b.onclick=()=>{gallery.className='grid '+b.dataset.bg;for(const x of bgs)x.setAttribute('aria-pressed',String(x===b));};
+choose(0);
+</script>
+</body>
+</html>

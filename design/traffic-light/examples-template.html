@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEEV 신호등 · 차량 화면 예시</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;background:#eff4f6;color:#11283b;word-break:keep-all}
+main{max-width:1460px;margin:auto;padding:26px 3%}
+header,section,nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header{justify-content:space-between;margin-bottom:18px}
+h1,h2,p{margin:0;letter-spacing:-.04em}h1{font-size:clamp(24px,3vw,34px)}h1 b,a{color:#006955}
+section{gap:12px;margin:12px 0}h2{min-width:76px;font-size:18px}
+button{font:inherit;color:#365062;background:white;border-radius:12px;cursor:pointer;border:1px solid #c4d3d9;padding:8px 16px;font-size:15px;font-weight:600}
+button[aria-pressed=true]{background:#0a675d;border-color:#0a675d;color:white}
+button:focus-visible{outline:3px solid #f99b27;outline-offset:1px}
+#road{width:100%;background:#11283b;display:block;border-radius:16px}p,footer{font-size:15px;color:#425b69}footer{border-top:1px solid #cfdae0;padding-top:16px;margin:22px 0}
+#detail{display:flex;align-items:center;justify-content:center;min-height:108px;margin:12px 0;gap:20px;flex-wrap:wrap;background:#dfe9ee;border-radius:16px;padding:12px}#detail svg{max-width:100%;height:auto}
+@media(max-width:670px){h2{width:100%}button{font-size:14px;padding:6px 12px}section{gap:6px}nav{gap:5px}main{padding-top:18px}#detail{gap:7px}#road{border-radius:9px}#hint{font-size:14px}}
+</style>
+<main>
+<header><h1><b>NEEV</b> 신호등 · 차량 화면 예시</h1><nav id="themes" aria-label="주야간"></nav></header>
+<svg id="road" viewBox="0 0 1920 720" role="img" aria-label="순정 내비게이션에서의 신호등 표시 예시"><g id="night">__NIGHT__</g><g id="day" style="display:none">__DAY__</g><g id="popup"></g></svg>
+<div id="detail"><strong id="hint" role="status"></strong><svg id="signal" width="346" height="76" aria-hidden="true"></svg></div>
+<section><h2>신호</h2><nav id="phases" aria-label="신호 예시"></nav></section>
+<section><h2>디자인</h2><nav id="styles" aria-label="팝업 유형"></nav></section>
+<footer><p>지도와 신호는 설명을 위해 그린 예시입니다. 실제 차량에서는 휴대폰의 NEEV 신호등 앱에서 디자인을 선택해 주세요.</p>
+<p>비상업적 용도로만 사용하실 수 있습니다. 상업적 재사용은 금지됩니다. 개인 패키지에 포함할 때는 <a href="https://github.com/neev-c5g/neev-signal/tree/v0.3.0">NEEV 신호등 v0.3.0 원본 소스 링크</a>와 버전을 함께 첨부해 주세요. 버전별로 <a href="https://github.com/neev-c5g/neev-signal/blob/v0.3.0/LICENSE.md">라이선스</a>가 변경될 수 있으니 확인해 주세요.</p></footer>
+</main>
+<script>
+/* STATIC_ART */
+const el=id=>document.getElementById(id);
+const choices={themes:['야간','주간'],phases:examples.map(e=>e[0]),styles:concepts.map(a=>a[0]+' · '+a[1])};
+const current={themes:0,phases:4,styles:1};
+for(const group of Object.keys(choices)){
+ choices[group].forEach((s,i)=>{
+  const button=document.createElement('button');
+  button.textContent=s;button.type='button';
+  button.onclick=()=>{current[group]=i;update()};
+  el(group).appendChild(button);
+ });
+}
+function update(){
+ for(const group of Object.keys(choices))
+  Array.from(el(group).children).forEach((v,i)=>v.setAttribute('aria-pressed',String(i===current[group])));
+ el('day').style.display=current.themes?'':'none';
+ el('night').style.display=current.themes?'none':'';
+ const k=concepts[current.styles][0], phase=examples[current.phases];
+ const a=render(k,phase,'roadlight');
+ el('popup').innerHTML=tr(960-a.w/2,88,1,a.svg);
+ el('signal').setAttribute('viewBox','0 0 '+a.w+' 76');
+ el('signal').setAttribute('width',a.w);
+ el('signal').style.display=a.svg?'':'none';
+ el('signal').innerHTML=render(k,phase,'zoom').svg;
+ el('hint').textContent=a.svg?choices.styles[current.styles]+'  /  '+phase[0]:'신호가 없으면 팝업이 사라집니다.';
+}
+update();
+</script></html>
