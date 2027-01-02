@@ -7,7 +7,7 @@
 > 휴대폰 내비 안내음을 듣고 싶지 않으시면 네이버 지도 앱 설정에서 **안내음을 직접 꺼 주세요.**
 
 <p align="center">
-  <a href="https://fairy.hada.io/@new-gen-theme-for-5w"><img src="docs/coffee.png" width="236" alt="커피 사주기"></a>
+  <a href="https://fairy.hada.io/@neev-c5g"><img src="docs/coffee.png" width="236" alt="커피 사주기"></a>
 </p>
 
 ![야간 내비 화면 예시. 시계 아래에 좌회전과 직진 신호, 남은 시간 15초가 표시됩니다.](docs/examples/map-night.png)
